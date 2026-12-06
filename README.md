@@ -19,3 +19,21 @@
 2. Merge в main → CI: test → deploy (Render deploy hook, ref = SHA) → smoke
 3. React собирается Vercel из main автоматически
 4. Авария: Rollback на Render, затем git revert через PR
+
+
+RateLimit
+RateLimit-Policy
+Retry-After
+
+201
+201
+201
+201
+201
+201
+201
+201
+201
+201
+429
+429

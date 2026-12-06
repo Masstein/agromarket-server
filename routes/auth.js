@@ -4,6 +4,9 @@ import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
+import { registerLimiter } from '../middleware/rateLimit.js';
+import { validate } from '../middleware/validate.js';
+import { registerSchema, loginSchema } from '../validation/schemas.js';
 
 const router = Router();
 
@@ -27,7 +30,7 @@ function createToken(user) {
 }
 
 // POST /api/auth/register   { name, email, password }
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, validate(registerSchema), async (req, res) => {
   const { name, email, password } = req.body || {};
 
   if (!name || !email || !password) {
@@ -53,7 +56,7 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login   { email, password }
-router.post('/login', loginLimiter, async (req, res) => {
+router.post('/login', loginLimiter, validate(loginSchema), async (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: 'Поля email и password обязательны' });

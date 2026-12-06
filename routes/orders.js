@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { pool } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate, idParam } from '../middleware/validate.js';
+import { orderSchema, orderStatusSchema } from '../validation/schemas.js';
 
 const router = Router();
 const adminOnly = [requireAuth, requireRole('admin')];
@@ -17,18 +19,9 @@ router.get('/', adminOnly, async (req, res) => {
 });
 
 // POST /api/orders: открыт для всех
-router.post('/', async (req, res) => {
+router.post('/', validate(orderSchema), async (req, res) => {
   const { product_id, name, email, phone, quantity, date, comment } =
     req.body || {};
-
-  if (!name || !email || !quantity) {
-    return res.status(400).json({
-      error: 'Поля name, email и quantity обязательны',
-    });
-  }
-  if (Number(quantity) < 10) {
-    return res.status(400).json({ error: 'Минимальный объём заказа — 10 кг' });
-  }
 
   const { rows } = await pool.query(
     `INSERT INTO orders (product_id, name, email, phone, quantity, delivery_date, comment)
@@ -41,7 +34,7 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /api/orders/3: только admin
-router.patch('/:id', adminOnly, async (req, res) => {
+router.patch('/:id', adminOnly, idParam, validate(orderStatusSchema), async (req, res) => {
   const { status } = req.body || {};
   if (!status) {
     return res.status(400).json({ error: 'Поле status обязательно' });

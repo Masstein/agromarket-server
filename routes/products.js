@@ -1,19 +1,11 @@
 import { Router } from 'express';
 import { pool } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate, idParam } from '../middleware/validate.js';
+import { productSchema } from '../validation/schemas.js';
 
 const router = Router();
 const adminOnly = [requireAuth, requireRole('admin')]; // цепочка из двух middleware
-
-function validateProduct(body) {
-  const { name, price } = body;
-  if (!name || !String(name).trim()) return 'Поле name обязательно';
-  const n = Number(price);
-  if (price === undefined || price === '' || !Number.isInteger(n) || n < 0) {
-    return 'Поле price должно быть целым числом ≥ 0';
-  }
-  return null;
-}
 
 // GET /api/products?search=мол
 router.get('/', async (req, res) => {
@@ -26,7 +18,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/products/2
-router.get('/:id', async (req, res) => {
+router.get('/:id', idParam, async (req, res) => {
   const { rows } = await pool.query(
     'SELECT * FROM products WHERE id = $1',
     [req.params.id]
@@ -38,11 +30,8 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/products
-router.post('/', adminOnly, async (req, res) => {
+router.post('/', adminOnly, validate(productSchema), async (req, res) => {
   const body = req.body || {};
-  const error = validateProduct(body);
-  if (error) return res.status(400).json({ error });
-
   const { name, category, price, unit, image } = body;
   const { rows } = await pool.query(
     `INSERT INTO products (name, category, price, unit, image)
@@ -54,11 +43,8 @@ router.post('/', adminOnly, async (req, res) => {
 });
 
 // PUT /api/products/5
-router.put('/:id', adminOnly, async (req, res) => {
+router.put('/:id', adminOnly, idParam, validate(productSchema), async (req, res) => {
   const body = req.body || {};
-  const error = validateProduct(body);
-  if (error) return res.status(400).json({ error });
-
   const { name, category, price, unit, image } = body;
   const { rows } = await pool.query(
     `UPDATE products
@@ -74,7 +60,7 @@ router.put('/:id', adminOnly, async (req, res) => {
 });
 
 // DELETE /api/products/5
-router.delete('/:id', adminOnly, async (req, res) => {
+router.delete('/:id', adminOnly, idParam, async (req, res) => {
   const { rowCount } = await pool.query(
     'DELETE FROM products WHERE id = $1',
     [req.params.id]
