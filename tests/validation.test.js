@@ -79,6 +79,14 @@ describe('Валидация входных данных', () => {
 
     expect(res.status).toBe(400);
   });
+    it('нельзя зарегистрироваться админом через поле role (mass assignment)', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Хакер', email: uniqueEmail('role'), password: 'qwerty123', role: 'admin' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.user.role).toBe('user'); // роль по умолчанию, а не 'admin'
+  });
 
   it('тело запроса больше 10 КБ → 413', async () => {
     const res = await request(app)
