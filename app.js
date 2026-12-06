@@ -12,7 +12,22 @@ import categoriesRouter from './routes/categories.js';
 const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN }));
+
+// CORS_ORIGINS — список через запятую; старая CORS_ORIGIN тоже работает
+const allowedOrigins = (
+  process.env.CORS_ORIGINS || process.env.CORS_ORIGIN || 'http://localhost:5173'
+)
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    // запросы без Origin (curl, Postman, Supertest) пропускаем
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(null, false); // чужой сайт не получит CORS-заголовков
+  },
+}));
 app.use(express.json({ limit: '10kb' }));
 
 if (process.env.NODE_ENV !== 'test') {
