@@ -14,12 +14,12 @@
 | VITE_API_URL | Vercel | нет |
 | RENDER_DEPLOY_HOOK_URL | GitHub Secrets | да |
 
+
 ### Как происходит деплой
 1. Изменения — только через Pull Request: CI + ревью
 2. Merge в main → CI: test → deploy (Render deploy hook, ref = SHA) → smoke
 3. React собирается Vercel из main автоматически
 4. Авария: Rollback на Render, затем git revert через PR
-
 
 RateLimit
 RateLimit-Policy
