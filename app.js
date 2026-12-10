@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import authRouter from './routes/auth.js';
 import productsRouter from './routes/products.js';
 import ordersRouter from './routes/orders.js';
+import purchasesRouter from './routes/purchases.js';
 import categoriesRouter from './routes/categories.js';
 
 const app = express();
@@ -50,6 +51,7 @@ app.get('/api/about', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/purchases', purchasesRouter);
 app.use('/api/categories', categoriesRouter);
 
 app.use((req, res) => {
