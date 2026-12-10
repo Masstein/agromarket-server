@@ -41,7 +41,7 @@ app.get('/', (req, res) => {
 
 app.get('/api/health', async (req, res) => {
   await pool.query('SELECT 1');
-  res.json({ status: 'ok', db: 'connected', time: new Date().toISOString() });
+  res.json({ status: 'ok', db: 'ok', version: process.env.RENDER_GIT_COMMIT?.slice(0, 7), time: new Date().toISOString() });
 });
 
 app.get('/api/about', (req, res) => {
