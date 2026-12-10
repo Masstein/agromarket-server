@@ -1,4 +1,6 @@
 -- Сначала удаляем те, кто ссылается на других
+DROP TABLE IF EXISTS purchase_items;
+DROP TABLE IF EXISTS purchases;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS users;
@@ -19,6 +21,7 @@ CREATE TABLE products (
   price      INTEGER NOT NULL CHECK (price >= 0),
   unit       TEXT    NOT NULL DEFAULT 'кг',
   image      TEXT,
+  stock      INTEGER NOT NULL DEFAULT 0 CONSTRAINT products_stock_check CHECK (stock >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -36,3 +39,25 @@ CREATE TABLE orders (
                 CHECK (status IN ('new', 'processing', 'done', 'cancelled')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Покупки из корзины (ЛР13). Так же описаны в db/migrations/013_purchases.sql
+CREATE TABLE purchases (
+  id         SERIAL PRIMARY KEY,
+  buyer_id   INTEGER NOT NULL REFERENCES users(id),
+  status     TEXT NOT NULL DEFAULT 'new'
+             CHECK (status IN ('new', 'confirmed', 'shipped', 'cancelled')),
+  total      INTEGER NOT NULL CHECK (total >= 0),
+  address    TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE purchase_items (
+  purchase_id INTEGER NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+  product_id  INTEGER NOT NULL REFERENCES products(id),
+  quantity    INTEGER NOT NULL CHECK (quantity > 0),
+  price       INTEGER NOT NULL CHECK (price >= 0),
+  PRIMARY KEY (purchase_id, product_id)
+);
+
+CREATE INDEX purchases_buyer_id_idx ON purchases (buyer_id);
+CREATE INDEX purchase_items_product_id_idx ON purchase_items (product_id);

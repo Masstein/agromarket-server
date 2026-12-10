@@ -32,12 +32,12 @@ router.get('/:id', idParam, async (req, res) => {
 // POST /api/products
 router.post('/', adminOnly, validate(productSchema), async (req, res) => {
   const body = req.body || {};
-  const { name, category, price, unit, image } = body;
+  const { name, category, price, unit, image, stock } = body;
   const { rows } = await pool.query(
-    `INSERT INTO products (name, category, price, unit, image)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO products (name, category, price, unit, image, stock)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
-    [name, category ?? null, Number(price), unit ?? 'кг', image ?? null]
+    [name, category ?? null, Number(price), unit ?? 'кг', image ?? null, stock ?? 0]
   );
   res.status(201).json(rows[0]);
 });
@@ -45,13 +45,15 @@ router.post('/', adminOnly, validate(productSchema), async (req, res) => {
 // PUT /api/products/5
 router.put('/:id', adminOnly, idParam, validate(productSchema), async (req, res) => {
   const body = req.body || {};
-  const { name, category, price, unit, image } = body;
+  const { name, category, price, unit, image, stock } = body;
+  // stock не прислали — остаток не трогаем (COALESCE), иначе PUT без поля обнулил бы склад
   const { rows } = await pool.query(
     `UPDATE products
-     SET name = $1, category = $2, price = $3, unit = $4, image = $5
-     WHERE id = $6
+     SET name = $1, category = $2, price = $3, unit = $4, image = $5,
+         stock = COALESCE($6, stock)
+     WHERE id = $7
      RETURNING *`,
-    [name, category ?? null, Number(price), unit ?? 'кг', image ?? null, req.params.id]
+    [name, category ?? null, Number(price), unit ?? 'кг', image ?? null, stock ?? null, req.params.id]
   );
   if (rows.length === 0) {
     return res.status(404).json({ error: 'Товар не найден' });

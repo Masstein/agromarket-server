@@ -18,10 +18,10 @@ await pool.query(schema);
 
 for (const p of products) {
   await pool.query(
-    `INSERT INTO products (name, category, price, unit, image)
-     VALUES ($1, $2, $3, $4, $5)`,
+    `INSERT INTO products (name, category, price, unit, image, stock)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
     [p.name, p.category ?? null, Math.round(Number(p.price)),
-     p.unit ?? 'кг', p.image ?? null]
+     p.unit ?? 'кг', p.image ?? null, p.stock ?? 20]
   );
 }
 

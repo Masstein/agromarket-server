@@ -17,6 +17,7 @@ export const productSchema = z.object({
   category: z.string().trim().max(50).optional(),
   unit: z.string().trim().min(1).max(20).optional(),
   image: z.string().trim().max(500).optional(),
+  stock: z.coerce.number().int('Остаток — целое число').min(0, 'Остаток не может быть отрицательным').max(1_000_000).optional(),
 });
 
 export const orderSchema = z.object({
@@ -33,4 +34,13 @@ export const orderStatusSchema = z.object({
   status: z.enum(['new', 'processing', 'done', 'cancelled'], {
     message: 'Статус: new, processing, done или cancelled',
   }),
+});
+
+// Покупка из корзины: клиент присылает только id и количество — цену и сумму считает сервер
+export const purchaseSchema = z.object({
+  items: z.array(z.object({
+    productId: z.number().int().positive(),
+    quantity: z.number().int().min(1, 'Количество — не меньше 1').max(100, 'Не больше 100 штук одного товара'),
+  })).min(1, 'Корзина пуста').max(50, 'Слишком много позиций'),
+  address: z.string().trim().min(5, 'Укажите адрес доставки').max(200, 'Адрес — максимум 200 символов'),
 });
